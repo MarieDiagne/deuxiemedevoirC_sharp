@@ -1,0 +1,146 @@
+@model CompteDetailsViewModel
+@{
+    ViewData["Title"] = "Recherche de Compte";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .search-container, .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2, h3 { color: #333; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: 500; }
+        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        input[type="text"]:focus { outline: none; border-color: #007bff; }
+        .btn-primary { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; }
+        .btn-primary:hover { background: #0056b3; }
+        .alert { padding: 12px; margin-bottom: 20px; border-radius: 4px; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .content-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .info-label { font-weight: 500; color: #666; }
+        .info-value { color: #333; }
+        .solde { font-size: 24px; font-weight: bold; color: #28a745; }
+        .filter-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-filter { padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; text-decoration: none; color: #333; }
+        .btn-filter.active { background: #007bff; color: white; border-color: #007bff; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        .type-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .type-depot { background: #d4edda; color: #155724; }
+        .type-retrait { background: #f8d7da; color: #721c24; }
+        .montant-depot { color: #28a745; font-weight: 500; }
+        .montant-retrait { color: #dc3545; font-weight: 500; }
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .page-btn { padding: 8px 12px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; text-decoration: none; color: #333; }
+        .page-btn.active { background: #007bff; color: white; border-color: #007bff; }
+        .page-btn:hover:not(.active) { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Recherche de compte -->
+        <div class="search-container">
+            <h2>Rechercher un Compte</h2>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <form method="post" asp-action="RechercherCompte">
+                <div class="form-group">
+                    <label for="numeroCompte">Numéro de compte</label>
+                    <input type="text" id="numeroCompte" name="numeroCompte" placeholder="Ex: C0000001" required autofocus />
+                </div>
+                <button type="submit" class="btn-primary">OK</button>
+            </form>
+        </div>
+
+        <!-- Affichage des détails et transactions -->
+        @if (Model != null && Model.Compte != null)
+        {
+            <div class="content-grid">
+                <!-- Détails du compte -->
+                <div>
+                    <div class="card">
+                        <h3>Informations du compte</h3>
+                        <div class="info-row"><span class="info-label">N° Compte:</span> <span class="info-value">@Model.Compte.NumeroCompte</span></div>
+                        <div class="info-row"><span class="info-label">Titulaire:</span> <span class="info-value">@Model.Compte.Titulaire</span></div>
+                        <div class="info-row"><span class="info-label">Type:</span> <span class="info-value">@Model.Compte.Type</span></div>
+                        <div class="info-row"><span class="info-label">Solde actuel:</span> <span class="solde">@Model.Compte.SoldeActuel.ToString("N0") FCFA</span></div>
+                    </div>
+                </div>
+
+                <!-- Historique des transactions -->
+                <div class="card">
+                    <h3>Historique des transactions</h3>
+
+                    <div class="filter-bar">
+                        <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1 })"
+                           class="btn-filter @(string.IsNullOrEmpty(Model.FiltreType) ? "active" : "")">Toutes</a>
+                        <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1, filtre = "Dépôt" })"
+                           class="btn-filter @(Model.FiltreType == "Dépôt" ? "active" : "")">Dépôts</a>
+                        <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1, filtre = "Retrait" })"
+                           class="btn-filter @(Model.FiltreType == "Retrait" ? "active" : "")">Retraits</a>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Montant</th>
+                                <th>Solde après</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var transaction in Model.Transactions)
+                            {
+                                <tr>
+                                    <td>@transaction.TransactionId</td>
+                                    <td>@transaction.Date.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="type-badge @(transaction.Type == "Dépôt" ? "type-depot" : "type-retrait")">@transaction.Type</span></td>
+                                    <td class="@(transaction.Montant > 0 ? "montant-depot" : "montant-retrait")">@((transaction.Montant > 0 ? "+" : "") + transaction.Montant.ToString("N0")) FCFA</td>
+                                    <td>@transaction.SoldeApres.ToString("N0") FCFA</td>
+                                    <td>@transaction.Description</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="pagination">
+                            @if (Model.PageActuelle > 1)
+                            {
+                                <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = Model.PageActuelle - 1, filtre = Model.FiltreType })" class="page-btn">Précédent</a>
+                            }
+
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = i, filtre = Model.FiltreType })"
+                                   class="page-btn @(i == Model.PageActuelle ? "active" : "")">@i</a>
+                            }
+
+                            @if (Model.PageActuelle < Model.TotalPages)
+                            {
+                                <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = Model.PageActuelle + 1, filtre = Model.FiltreType })" class="page-btn">Suivant</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</body>
+</html>

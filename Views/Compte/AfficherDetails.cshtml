@@ -1,0 +1,352 @@
+@model CompteDetailsViewModel
+@{
+    ViewData["Title"] = "Détails du compte";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            margin: 0;
+            color: #333;
+        }
+        .btn-retour {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: 500;
+            color: #666;
+        }
+        .info-value {
+            color: #333;
+        }
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-epargne {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .badge-courant {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .solde {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .stat-value.green {
+            color: #28a745;
+        }
+        .stat-value.red {
+            color: #dc3545;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .btn-filter {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+        }
+        .btn-filter.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid #dee2e6;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .type-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .type-depot {
+            background: #d4edda;
+            color: #155724;
+        }
+        .type-retrait {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .montant-depot {
+            color: #28a745;
+            font-weight: 500;
+        }
+        .montant-retrait {
+            color: #dc3545;
+            font-weight: 500;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+        }
+        .page-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .page-btn:hover:not(.active) {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Détails du compte</h1>
+            <a href="@Url.Action("Details")" class="btn-retour">← Retour</a>
+        </div>
+
+        <div class="content-grid">
+            <div>
+                <div class="card">
+                    <h3>Informations du compte</h3>
+                    
+                    <div class="info-row">
+                        <span class="info-label">N° Compte:</span>
+                        <span class="info-value">@Model.Compte.NumeroCompte</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Titulaire:</span>
+                        <span class="info-value">@Model.Compte.Titulaire</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Type:</span>
+                        <span class="badge badge-epargne">@Model.Compte.Type</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Solde actuel:</span>
+                        <span class="solde">@Model.Compte.SoldeActuel.ToString("N0") FCFA</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Date de création:</span>
+                        <span class="info-value">@Model.Compte.DateCreation.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Statut:</span>
+                        <span class="badge badge-warning">@Model.Compte.Statut</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Date de déblocage:</span>
+                        <span class="info-value">@Model.Compte.DateDeblocage.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3>Statistiques</h3>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Total des dépôts:</div>
+                            <div class="stat-value green">@Model.TotalDepots.ToString("N0") FCFA</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Total des retraits:</div>
+                            <div class="stat-value red">@Model.TotalRetraits.ToString("N0") FCFA</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Nombre de transactions:</div>
+                            <div class="stat-value">@Model.NombreTransactions</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Dernière transaction:</div>
+                            <div class="stat-value">@Model.DerniereTransaction.ToString("dd/MM/yyyy")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Historique des transactions</h3>
+                
+                <div class="filter-bar">
+                    <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1 })" 
+                       class="btn-filter @(string.IsNullOrEmpty(Model.FiltreType) ? "active" : "")">
+                        Toutes
+                    </a>
+                    <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1, filtre = "Dépôt" })" 
+                       class="btn-filter @(Model.FiltreType == "Dépôt" ? "active" : "")">
+                        Dépôts
+                    </a>
+                    <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = 1, filtre = "Retrait" })" 
+                       class="btn-filter @(Model.FiltreType == "Retrait" ? "active" : "")">
+                        Retraits
+                    </a>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Solde après</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var transaction in Model.Transactions)
+                        {
+                            <tr>
+                                <td>@transaction.TransactionId</td>
+                                <td>@transaction.Date.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="type-badge @(transaction.Type == "Dépôt" ? "type-depot" : "type-retrait")">
+                                        @transaction.Type
+                                    </span>
+                                </td>
+                                <td class="@(transaction.Montant > 0 ? "montant-depot" : "montant-retrait")">
+                                    @(transaction.Montant > 0 ? "+" : "")@transaction.Montant.ToString("N0") FCFA
+                                </td>
+                                <td>@transaction.SoldeApres.ToString("N0") FCFA</td>
+                                <td>@transaction.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="pagination">
+                        @if (Model.PageActuelle > 1)
+                        {
+                            <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = Model.PageActuelle - 1, filtre = Model.FiltreType })" 
+                               class="page-btn">Précédent</a>
+                        }
+                        
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = i, filtre = Model.FiltreType })" 
+                               class="page-btn @(i == Model.PageActuelle ? "active" : "")">@i</a>
+                        }
+                        
+                        @if (Model.PageActuelle < Model.TotalPages)
+                        {
+                            <a href="@Url.Action("AfficherDetails", new { numeroCompte = Model.Compte.NumeroCompte, page = Model.PageActuelle + 1, filtre = Model.FiltreType })" 
+                               class="page-btn">Suivant</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+```
